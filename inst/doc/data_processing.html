@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Arvind Iyer" />
+
+<meta name="date" content="2026-07-12" />
+
+<title>Data Processing with SelectSim</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+background: #ffffff;
+color: #222;
+margin: 2em auto;
+padding: 0 2em;
+max-width: 950px;
+line-height: 1.6em;
+font-size: 16px;
+font-weight: 400;
+}
+img {
+margin: 0;
+border: 0;
+max-width: 100%;
+}
+p {
+margin: 1em 0;
+}
+a {
+color: #0055a5;
+text-decoration: none;
+}
+a:visited {
+color: #6a3d9a;
+}
+a:hover {
+text-decoration: underline;
+}
+a:active {
+color: #318100;
+}
+p img {
+border: 0;
+margin: 0;
+}
+h1, h2, h3, h4, h5, h6 {
+color: #003a6b;
+background-color: transparent;
+margin: 1.2em 0 0.5em;
+font-weight: 600;
+line-height: 1.2;
+}
+h1 { font-size: 180%; }
+h2 { font-size: 150%; border-bottom: 1px solid #e0e0e0; padding-bottom: 0.2em; }
+h3 { font-size: 125%; }
+h4 { font-size: 110%; }
+h5 { font-size: 105%; }
+h6 { font-size: 100%; }
+dt {
+font-style: italic;
+}
+dd {
+margin-bottom: 1.5em;
+}
+li {
+line-height: 1.6em;
+}
+code {
+padding: 0.15em 0.35em;
+font-size: 0.88em;
+font-family: "SFMono-Regular", "Menlo", "Consolas", monospace;
+background-color: #f4f4f4;
+border: 1px solid #e0e0e0;
+border-radius: 3px;
+}
+pre {
+font-family: "SFMono-Regular", "Menlo", "Consolas", monospace;
+background-color: #f8f8f8;
+padding: 0.8em 1em;
+line-height: 1.4em;
+font-size: 0.9em;
+border: 1px solid #e0e0e0;
+border-radius: 4px;
+overflow-x: auto;
+}
+pre code {
+background-color: transparent;
+border: none;
+border-radius: 0;
+padding: 0;
+font-size: inherit;
+}
+blockquote {
+border-left: 4px solid #003a6b;
+margin-left: 0;
+padding-left: 1em;
+color: #555;
+}
+table {
+border-collapse: collapse;
+width: 100%;
+margin: 1em 0;
+}
+td, th {
+border: 1px solid #ddd;
+padding: 0.5em 0.75em;
+text-align: left;
+}
+th {
+background-color: #f0f4f8;
+font-weight: 600;
+}
+tr:nth-child(even) td {
+background-color: #fafafa;
+}
+div.main-container {
+max-width: 1100px !important;
+}
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Data Processing with SelectSim</h1>
+<h4 class="author">Arvind Iyer</h4>
+<h4 class="date">2026-07-12</h4>
+
+
+
+<ul>
+<li>The goal of SelectSim package is to implement the SelectSim
+methodology to infer inter-dependencies between functional alterations
+in cancer.</li>
+<li><code>SelectSim</code> package provides functions to generate the
+background model and other utility functions.</li>
+</ul>
+<div id="installation" class="section level3">
+<h3>Installation</h3>
+<ul>
+<li>You can install the development version of SelectSim from <a href="https://github.com/CSOgroup/SelectSim">GitHub</a> with:</li>
+</ul>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>devtools<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;CSOgroup/SelectSim&quot;</span>,<span class="at">dependencies =</span> <span class="cn">TRUE</span>, <span class="at">build_vignettes =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<ul>
+<li>For more details on installation refer to <a href="https://github.com/CSOgroup/SelectSim/blob/main/INSTALLATION.md">INSTALLATION</a></li>
+</ul>
+</div>
+<div id="example" class="section level3">
+<h3>Example</h3>
+<ul>
+<li><p>We will process LUAD MAF dataset from TCGA provided with the
+package.</p></li>
+<li><p>We will also use oncokb v3.9 cancer genes and mutations to filter
+the maf to create the gam provided with the package.</p></li>
+<li><p>NOTE: This is an example to process the MAF file. To know more
+about how we processed the MAF file to run_data object, please refer to
+SelectSim_analysis <a href="https://github.com/CSOgroup/SelectSim_analysis">repository</a>.</p></li>
+</ul>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(SelectSim)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt; Attaching package: &#39;dplyr&#39;</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; The following objects are masked from &#39;package:stats&#39;:</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt;     filter, lag</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; The following objects are masked from &#39;package:base&#39;:</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt;     intersect, setdiff, setequal, union</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&quot;tictoc&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) <span class="fu">library</span>(tictoc)</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="do">## Load the data provided with the package</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="fu">data</span>(luad_maf, <span class="at">package =</span> <span class="st">&quot;SelectSim&quot;</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="fu">data</span>(oncokb_genes, <span class="at">package =</span> <span class="st">&quot;SelectSim&quot;</span>)</span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="fu">data</span>(oncokb_truncating_genes, <span class="at">package =</span> <span class="st">&quot;SelectSim&quot;</span>)</span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="fu">data</span>(variant_catalogue, <span class="at">package =</span> <span class="st">&quot;SelectSim&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Check the MAF</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">dim</span>(luad_maf)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt; [1] 220734      8</span></span></code></pre></div>
+<ul>
+<li>Let print number of lines and number of samples</li>
+</ul>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>input_maf <span class="ot">&lt;-</span> luad_maf</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">&#39;##### Number of lines ####&#39;</span>,<span class="fu">nrow</span>(input_maf),<span class="at">sep=</span><span class="st">&quot;-&gt;&quot;</span>))</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;##### Number of lines ####-&gt;220734&quot;</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>genes_to_consider <span class="ot">=</span>  oncokb_genes</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">&#39;##### Number of genes ####&#39;</span>,<span class="fu">length</span>(genes_to_consider),<span class="at">sep=</span><span class="st">&quot;-&gt;&quot;</span>))</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; [1] &quot;##### Number of genes ####-&gt;396&quot;</span></span></code></pre></div>
+<ul>
+<li>Let create a table schema of mutations to consider and columns
+defined in maf file</li>
+</ul>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>mutation_type <span class="ot">=</span> <span class="fu">list</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>      <span class="st">&#39;ignore&#39;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;Silent&quot;</span>,<span class="st">&quot;Intron&quot;</span>,<span class="st">&quot;RNA&quot;</span>,<span class="st">&quot;3&#39;UTR&quot;</span>,<span class="st">&quot;5&#39;UTR&quot;</span>,<span class="st">&quot;5&#39;Flank&quot;</span>,<span class="st">&quot;3&#39;Flank&quot;</span>,<span class="st">&quot;IGR&quot;</span>),</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>      <span class="st">&#39;truncating&#39;</span><span class="ot">=</span> <span class="fu">c</span>(<span class="st">&#39;Frame_Shift_Del&#39;</span>,<span class="st">&#39;Frame_Shift_Ins&#39;</span>,<span class="st">&#39;In_Frame_Del&#39;</span>,<span class="st">&#39;In_Frame_Ins&#39;</span>,<span class="st">&#39;Nonsense_Mutation&#39;</span>,<span class="st">&#39;Nonstop_Mutation&#39;</span>,<span class="st">&#39;Splice_Region&#39;</span>,<span class="st">&#39;Splice_Site&#39;</span>,<span class="st">&#39;Translation_Start_Site&#39;</span>),</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>      <span class="st">&#39;missense&#39;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&#39;Missense_Mutation&#39;</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>)</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>custom_maf_schema <span class="ot">=</span> <span class="fu">list</span>(</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>    <span class="st">&#39;name&#39;</span> <span class="ot">=</span> <span class="st">&#39;custom_maf&#39;</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>    <span class="st">&#39;column&#39;</span> <span class="ot">=</span> <span class="fu">list</span>(</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>          <span class="st">&#39;gene&#39;</span> <span class="ot">=</span> <span class="st">&#39;Hugo_Symbol&#39;</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>        , <span class="st">&#39;gene.name&#39;</span> <span class="ot">=</span> <span class="st">&#39;Hugo_Symbol&#39;</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>        , <span class="st">&#39;sample&#39;</span> <span class="ot">=</span> <span class="st">&#39;sample&#39;</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>        , <span class="st">&#39;sample.name&#39;</span> <span class="ot">=</span> <span class="st">&#39;sample&#39;</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>        , <span class="st">&#39;mutation.type&#39;</span> <span class="ot">=</span> <span class="st">&#39;Variant_Classification&#39;</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>        , <span class="st">&#39;mutation&#39;</span> <span class="ot">=</span> <span class="st">&#39;HGVSp_Short&#39;</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>        ),</span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>        <span class="st">&#39;mutation.type&#39;</span> <span class="ot">=</span> mutation_type</span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>)</span></code></pre></div>
+<ul>
+<li>Number of samples in the maf file</li>
+</ul>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>mut_samples <span class="ot">=</span> <span class="fu">unique</span>(input_maf[, custom_maf_schema<span class="sc">$</span>column<span class="sc">$</span>sample])</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">&#39;##### Number of samples ####&#39;</span>,<span class="fu">length</span>(mut_samples),<span class="at">sep=</span><span class="st">&quot;-&gt;&quot;</span>))</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;##### Number of samples ####-&gt;502&quot;</span></span></code></pre></div>
+<ul>
+<li>Filter the maf file to include oncokb cancer genes</li>
+</ul>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>maf_genes <span class="ot">=</span> <span class="fu">filter_maf_gene.name</span>(input_maf, <span class="at">genes =</span> genes_to_consider, <span class="at">gene.col =</span> custom_maf_schema<span class="sc">$</span>column<span class="sc">$</span>gene)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">&#39;##### Number of lines ####&#39;</span>,<span class="fu">nrow</span>(maf_genes),<span class="at">sep=</span><span class="st">&quot;-&gt;&quot;</span>))</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;##### Number of lines ####-&gt;6708&quot;</span></span></code></pre></div>
+<div id="generating-the-gams" class="section level4">
+<h4>Generating the GAMs</h4>
+<ul>
+<li>Let generate the truncating data
+<ul>
+<li>We generate the GAM consider the genes to consider truncating
+mutations.</li>
+<li>We also create a TMB dataframe which takes all truncating mutation
+of all genes in consideration.</li>
+</ul></li>
+</ul>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># Creating Truncating GAM</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&quot;tictoc&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) tictoc<span class="sc">::</span><span class="fu">tic</span>(<span class="st">&#39;##### Creating Truncating GAM ####&#39;</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>    maf_trunc <span class="ot">=</span> <span class="fu">filter_maf_truncating</span>(maf_genes,<span class="at">genes=</span>oncokb_truncating_genes, custom_maf_schema)</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>    input_maf_trunc<span class="ot">&lt;-</span><span class="fu">filter_maf_truncating</span>(input_maf, custom_maf_schema)</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>    truncating_tmb <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="st">&#39;sample&#39;</span><span class="ot">=</span>mut_samples,<span class="st">&#39;mutation&#39;</span><span class="ot">=</span><span class="fu">rep</span>(<span class="dv">0</span>,<span class="fu">length</span>(mut_samples)))</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>    <span class="fu">rownames</span>(truncating_tmb)<span class="ot">&lt;-</span>mut_samples</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>    temp <span class="ot">&lt;-</span> input_maf_trunc <span class="sc">%&gt;%</span> <span class="fu">count</span>(sample)</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>    <span class="fu">rownames</span>(temp)<span class="ot">&lt;-</span>temp<span class="sc">$</span>sample</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>    truncating_tmb[<span class="fu">intersect</span>(truncating_tmb<span class="sc">$</span>sample,temp<span class="sc">$</span>sample),]<span class="sc">$</span>mutation <span class="ot">&lt;-</span>temp[<span class="fu">intersect</span>(truncating_tmb<span class="sc">$</span>sample,temp<span class="sc">$</span>sample),<span class="st">&#39;n&#39;</span>]</span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>    tcga_truc_gam <span class="ot">=</span> <span class="fu">maf2gam</span>(maf_trunc,</span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>                     <span class="at">sample.col =</span> custom_maf_schema<span class="sc">$</span>column<span class="sc">$</span>sample,</span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>                     <span class="at">gene.col =</span> custom_maf_schema<span class="sc">$</span>column<span class="sc">$</span>gene,</span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>                     <span class="at">value.var =</span> <span class="st">&#39;Variant_Classification&#39;</span>,</span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a>                     <span class="at">samples =</span> mut_samples,</span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>                     <span class="at">genes =</span> genes_to_consider,</span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a>                     <span class="at">fun.aggregate =</span> length,</span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a>                     <span class="at">binarize=</span><span class="cn">TRUE</span>,</span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a>                     <span class="at">fill=</span><span class="dv">0</span>)</span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a>    truncating_data <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="st">&#39;gam&#39;</span><span class="ot">=</span>tcga_truc_gam,</span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a>                            <span class="st">&#39;tmb&#39;</span><span class="ot">=</span>truncating_tmb)</span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&quot;tictoc&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) tictoc<span class="sc">::</span><span class="fu">toc</span>()</span>
+<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a><span class="co">#&gt; ##### Creating Truncating GAM ####: 0.069 sec elapsed</span></span></code></pre></div>
+<ul>
+<li>Let generate the Missense data
+<ul>
+<li>We generate the GAM with genes and hotspot mutations from oncokb
+v3.9.</li>
+<li>We also create a TMB dataframe which takes all Missense mutation of
+all genes in consideration.</li>
+</ul></li>
+</ul>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># Creating Missense GAM</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&quot;tictoc&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) tictoc<span class="sc">::</span><span class="fu">tic</span>(<span class="st">&#39;##### Creating Missense GAM ####&#39;</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>    maf_valid <span class="ot">=</span> <span class="fu">filter_maf_schema</span>(input_maf,</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>                             <span class="at">schema =</span> custom_maf_schema,</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>                             <span class="at">column =</span> <span class="st">&#39;mutation.type&#39;</span>,</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>                             <span class="at">values =</span> custom_maf_schema[[<span class="st">&#39;mutation.type&#39;</span>]][[<span class="st">&#39;ignore&#39;</span>]],</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>                             <span class="at">inclusive =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>    missense_maf<span class="ot">&lt;-</span><span class="fu">filter_maf_mutation.type</span>(input_maf,</span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>                                      <span class="at">variants =</span> <span class="st">&#39;Missense_Mutation&#39;</span>,</span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a>                                      <span class="at">variant.col =</span> custom_maf_schema<span class="sc">$</span>column<span class="sc">$</span>mutation.type)</span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a>    missense_tmb <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="st">&#39;sample&#39;</span><span class="ot">=</span>mut_samples,<span class="st">&#39;mutation&#39;</span><span class="ot">=</span><span class="fu">rep</span>(<span class="dv">0</span>,<span class="fu">length</span>(mut_samples)))</span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a>    <span class="fu">rownames</span>(missense_tmb)<span class="ot">&lt;-</span>mut_samples</span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a>    temp <span class="ot">&lt;-</span> missense_maf <span class="sc">%&gt;%</span> <span class="fu">count</span>(sample) </span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a>    <span class="fu">rownames</span>(temp)<span class="ot">&lt;-</span>temp<span class="sc">$</span>sample</span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a>    missense_tmb[<span class="fu">intersect</span>(missense_tmb<span class="sc">$</span>sample,temp<span class="sc">$</span>sample),]<span class="sc">$</span>mutation <span class="ot">&lt;-</span>temp[<span class="fu">intersect</span>(missense_tmb<span class="sc">$</span>sample,temp<span class="sc">$</span>sample),<span class="st">&#39;n&#39;</span>]</span>
+<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a>    t_m <span class="ot">=</span> <span class="fu">substr</span>(maf_valid[[custom_maf_schema<span class="sc">$</span>column<span class="sc">$</span>mutation]],<span class="dv">3</span>,<span class="dv">1000</span>)</span>
+<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a>    t_m1 <span class="ot">=</span>  <span class="fu">gsub</span>(<span class="st">&#39;[A-Z]*$&#39;</span>, <span class="st">&#39;&#39;</span>, t_m)</span>
+<span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a>    maf_valid<span class="sc">$</span>HGVSp_Short_fixed <span class="ot">=</span> t_m1</span>
+<span id="cb9-19"><a href="#cb9-19" tabindex="-1"></a>    maf_hotspot <span class="ot">=</span> <span class="fu">filter_maf_mutations</span>(maf_valid,</span>
+<span id="cb9-20"><a href="#cb9-20" tabindex="-1"></a>                                  variant_catalogue,</span>
+<span id="cb9-21"><a href="#cb9-21" tabindex="-1"></a>                                  <span class="at">maf.col =</span> <span class="fu">c</span>(custom_maf_schema<span class="sc">$</span>column<span class="sc">$</span>gene, <span class="st">&#39;HGVSp_Short_fixed&#39;</span>),</span>
+<span id="cb9-22"><a href="#cb9-22" tabindex="-1"></a>                                  <span class="at">values.col =</span> <span class="fu">c</span>(<span class="st">&#39;gene&#39;</span>, <span class="st">&#39;mut&#39;</span>))</span>
+<span id="cb9-23"><a href="#cb9-23" tabindex="-1"></a></span>
+<span id="cb9-24"><a href="#cb9-24" tabindex="-1"></a>    missense_tcga_gam <span class="ot">=</span> <span class="fu">maf2gam</span>(maf_hotspot,</span>
+<span id="cb9-25"><a href="#cb9-25" tabindex="-1"></a>                     <span class="at">sample.col =</span> custom_maf_schema<span class="sc">$</span>column<span class="sc">$</span>sample,</span>
+<span id="cb9-26"><a href="#cb9-26" tabindex="-1"></a>                     <span class="at">gene.col =</span> custom_maf_schema<span class="sc">$</span>column<span class="sc">$</span>gene,</span>
+<span id="cb9-27"><a href="#cb9-27" tabindex="-1"></a>                     <span class="at">value.var =</span> <span class="st">&#39;Variant_Classification&#39;</span>,</span>
+<span id="cb9-28"><a href="#cb9-28" tabindex="-1"></a>                     <span class="at">samples =</span> mut_samples,</span>
+<span id="cb9-29"><a href="#cb9-29" tabindex="-1"></a>                     <span class="at">genes =</span> genes_to_consider,</span>
+<span id="cb9-30"><a href="#cb9-30" tabindex="-1"></a>                     <span class="at">fun.aggregate =</span> length,</span>
+<span id="cb9-31"><a href="#cb9-31" tabindex="-1"></a>                     <span class="at">binarize=</span><span class="cn">TRUE</span>,</span>
+<span id="cb9-32"><a href="#cb9-32" tabindex="-1"></a>                     <span class="at">fill=</span><span class="dv">0</span>)</span>
+<span id="cb9-33"><a href="#cb9-33" tabindex="-1"></a>    missesne_data <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="st">&#39;gam&#39;</span><span class="ot">=</span>missense_tcga_gam,</span>
+<span id="cb9-34"><a href="#cb9-34" tabindex="-1"></a>                          <span class="st">&#39;tmb&#39;</span><span class="ot">=</span>missense_tmb)</span>
+<span id="cb9-35"><a href="#cb9-35" tabindex="-1"></a></span>
+<span id="cb9-36"><a href="#cb9-36" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&quot;tictoc&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) tictoc<span class="sc">::</span><span class="fu">toc</span>()</span>
+<span id="cb9-37"><a href="#cb9-37" tabindex="-1"></a><span class="co">#&gt; ##### Creating Missense GAM ####: 0.578 sec elapsed</span></span></code></pre></div>
+</div>
+<div id="generating-the-run_object-to-run-selectsim" class="section level4">
+<h4>Generating the run_object to run SelectSim</h4>
+<ul>
+<li>We create a run_object data which is list object which consists of
+<ul>
+<li>M: a list object of GAMs which is presence absence matrix of
+alterations</li>
+<li>tmb: a list object of tumor mutation burden as data frame with
+column names (should be) as sample and mutation</li>
+<li>sample.class a named vector of sample annotations</li>
+<li>alteration.class a named vector of alteration annotations</li>
+</ul></li>
+</ul>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>gene_to_take <span class="ot">&lt;-</span> <span class="fu">colnames</span>(missesne_data<span class="sc">$</span>gam)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>order <span class="ot">&lt;-</span> <span class="fu">rownames</span>(missesne_data<span class="sc">$</span>gam)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>data <span class="ot">&lt;-</span><span class="fu">list</span>(<span class="st">&#39;M&#39;</span><span class="ot">=</span><span class="fu">list</span>(<span class="st">&#39;missense&#39;</span><span class="ot">=</span><span class="fu">t</span>(missesne_data<span class="sc">$</span>gam[order,gene_to_take]),</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>                     <span class="st">&#39;truncating&#39;</span><span class="ot">=</span><span class="fu">t</span>(truncating_data<span class="sc">$</span>gam[<span class="fu">rownames</span>(missesne_data<span class="sc">$</span>gam[order,]),gene_to_take])),</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>            <span class="st">&#39;tmb&#39;</span><span class="ot">=</span><span class="fu">list</span>(<span class="st">&#39;missense&#39;</span><span class="ot">=</span>missesne_data<span class="sc">$</span>tmb[order,],</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>                       <span class="st">&#39;truncating&#39;</span><span class="ot">=</span>truncating_data<span class="sc">$</span>tmb[order,]))</span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>alteration_covariates <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="st">&#39;MUT&#39;</span>,<span class="fu">ncol</span>(missesne_data<span class="sc">$</span>gam[order,gene_to_take]))</span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="fu">names</span>(alteration_covariates)<span class="ot">&lt;-</span><span class="fu">colnames</span>(missesne_data<span class="sc">$</span>gam[order,gene_to_take])</span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a>sample_covariates<span class="ot">&lt;-</span><span class="fu">rep</span>(<span class="st">&#39;LUAD&#39;</span>,<span class="fu">length</span>(order))</span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="fu">names</span>(sample_covariates)<span class="ot">&lt;-</span>order</span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a>run_data <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="st">&#39;M&#39;</span><span class="ot">=</span>data,<span class="st">&#39;sample.class&#39;</span> <span class="ot">=</span> sample_covariates,<span class="st">&#39;alteration.class&#39;</span> <span class="ot">=</span> alteration_covariates)</span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a><span class="fu">str</span>(run_data)</span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a><span class="co">#&gt; List of 3</span></span>
+<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a><span class="co">#&gt;  $ M               :List of 2</span></span>
+<span id="cb10-17"><a href="#cb10-17" tabindex="-1"></a><span class="co">#&gt;   ..$ M  :List of 2</span></span>
+<span id="cb10-18"><a href="#cb10-18" tabindex="-1"></a><span class="co">#&gt;   .. ..$ missense  : num [1:396, 1:502] NA NA NA NA NA NA NA NA NA NA ...</span></span>
+<span id="cb10-19"><a href="#cb10-19" tabindex="-1"></a><span class="co">#&gt;   .. .. ..- attr(*, &quot;dimnames&quot;)=List of 2</span></span>
+<span id="cb10-20"><a href="#cb10-20" tabindex="-1"></a><span class="co">#&gt;   .. .. .. ..$ : chr [1:396] &quot;AKT1&quot; &quot;ATM&quot; &quot;BRAF&quot; &quot;CDKN2A&quot; ...</span></span>
+<span id="cb10-21"><a href="#cb10-21" tabindex="-1"></a><span class="co">#&gt;   .. .. .. ..$ : chr [1:502] &quot;TCGA-05-4244-01&quot; &quot;TCGA-05-4249-01&quot; &quot;TCGA-05-4250-01&quot; &quot;TCGA-05-4382-01&quot; ...</span></span>
+<span id="cb10-22"><a href="#cb10-22" tabindex="-1"></a><span class="co">#&gt;   .. ..$ truncating: num [1:396, 1:502] 0 NA NA NA NA NA NA NA NA 0 ...</span></span>
+<span id="cb10-23"><a href="#cb10-23" tabindex="-1"></a><span class="co">#&gt;   .. .. ..- attr(*, &quot;dimnames&quot;)=List of 2</span></span>
+<span id="cb10-24"><a href="#cb10-24" tabindex="-1"></a><span class="co">#&gt;   .. .. .. ..$ : chr [1:396] &quot;AKT1&quot; &quot;ATM&quot; &quot;BRAF&quot; &quot;CDKN2A&quot; ...</span></span>
+<span id="cb10-25"><a href="#cb10-25" tabindex="-1"></a><span class="co">#&gt;   .. .. .. ..$ : chr [1:502] &quot;TCGA-05-4244-01&quot; &quot;TCGA-05-4249-01&quot; &quot;TCGA-05-4250-01&quot; &quot;TCGA-05-4382-01&quot; ...</span></span>
+<span id="cb10-26"><a href="#cb10-26" tabindex="-1"></a><span class="co">#&gt;   ..$ tmb:List of 2</span></span>
+<span id="cb10-27"><a href="#cb10-27" tabindex="-1"></a><span class="co">#&gt;   .. ..$ missense  :&#39;data.frame&#39;:    502 obs. of  2 variables:</span></span>
+<span id="cb10-28"><a href="#cb10-28" tabindex="-1"></a><span class="co">#&gt;   .. .. ..$ sample  : chr [1:502] &quot;TCGA-05-4244-01&quot; &quot;TCGA-05-4249-01&quot; &quot;TCGA-05-4250-01&quot; &quot;TCGA-05-4382-01&quot; ...</span></span>
+<span id="cb10-29"><a href="#cb10-29" tabindex="-1"></a><span class="co">#&gt;   .. .. ..$ mutation: num [1:502] 163 253 270 1328 100 ...</span></span>
+<span id="cb10-30"><a href="#cb10-30" tabindex="-1"></a><span class="co">#&gt;   .. ..$ truncating:&#39;data.frame&#39;:    502 obs. of  2 variables:</span></span>
+<span id="cb10-31"><a href="#cb10-31" tabindex="-1"></a><span class="co">#&gt;   .. .. ..$ sample  : chr [1:502] &quot;TCGA-05-4244-01&quot; &quot;TCGA-05-4249-01&quot; &quot;TCGA-05-4250-01&quot; &quot;TCGA-05-4382-01&quot; ...</span></span>
+<span id="cb10-32"><a href="#cb10-32" tabindex="-1"></a><span class="co">#&gt;   .. .. ..$ mutation: num [1:502] 24 45 40 206 17 18 73 31 176 108 ...</span></span>
+<span id="cb10-33"><a href="#cb10-33" tabindex="-1"></a><span class="co">#&gt;  $ sample.class    : Named chr [1:502] &quot;LUAD&quot; &quot;LUAD&quot; &quot;LUAD&quot; &quot;LUAD&quot; ...</span></span>
+<span id="cb10-34"><a href="#cb10-34" tabindex="-1"></a><span class="co">#&gt;   ..- attr(*, &quot;names&quot;)= chr [1:502] &quot;TCGA-05-4244-01&quot; &quot;TCGA-05-4249-01&quot; &quot;TCGA-05-4250-01&quot; &quot;TCGA-05-4382-01&quot; ...</span></span>
+<span id="cb10-35"><a href="#cb10-35" tabindex="-1"></a><span class="co">#&gt;  $ alteration.class: Named chr [1:396] &quot;MUT&quot; &quot;MUT&quot; &quot;MUT&quot; &quot;MUT&quot; ...</span></span>
+<span id="cb10-36"><a href="#cb10-36" tabindex="-1"></a><span class="co">#&gt;   ..- attr(*, &quot;names&quot;)= chr [1:396] &quot;AKT1&quot; &quot;ATM&quot; &quot;BRAF&quot; &quot;CDKN2A&quot; ...</span></span></code></pre></div>
+<ul>
+<li>Save the <code>run_data</code> and check the introduction vignette
+to see how to run selectX to discover EDs.</li>
+</ul>
+</div>
+</div>
+<div id="session-information" class="section level3">
+<h3>Session information</h3>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># Print the sessionInfo</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt; R version 4.5.3 (2026-03-11)</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt; Platform: aarch64-apple-darwin20.0.0</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt; Running under: macOS Sequoia 15.7.3</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt; Matrix products: default</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#&gt; BLAS/LAPACK: /Users/arvindiyer/micromamba/envs/r_env/lib/libopenblas.0.dylib;  LAPACK version 3.12.0</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co">#&gt; locale:</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="co">#&gt; [1] C/en_IN.UTF-8/en_IN.UTF-8/C/en_IN.UTF-8/en_IN.UTF-8</span></span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a><span class="co">#&gt; time zone: America/Toronto</span></span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a><span class="co">#&gt; tzcode source: system (macOS)</span></span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a><span class="co">#&gt; attached base packages:</span></span>
+<span id="cb11-17"><a href="#cb11-17" tabindex="-1"></a><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
+<span id="cb11-18"><a href="#cb11-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb11-19"><a href="#cb11-19" tabindex="-1"></a><span class="co">#&gt; other attached packages:</span></span>
+<span id="cb11-20"><a href="#cb11-20" tabindex="-1"></a><span class="co">#&gt; [1] tictoc_1.2.1    dplyr_1.2.1     SelectSim_0.1.6</span></span>
+<span id="cb11-21"><a href="#cb11-21" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb11-22"><a href="#cb11-22" tabindex="-1"></a><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
+<span id="cb11-23"><a href="#cb11-23" tabindex="-1"></a><span class="co">#&gt;  [1] sass_0.4.10           generics_0.1.4        tidyr_1.3.2          </span></span>
+<span id="cb11-24"><a href="#cb11-24" tabindex="-1"></a><span class="co">#&gt;  [4] rstatix_1.0.0         lattice_0.22-9        digest_0.6.39        </span></span>
+<span id="cb11-25"><a href="#cb11-25" tabindex="-1"></a><span class="co">#&gt;  [7] magrittr_2.0.5        evaluate_1.0.5        grid_4.5.3           </span></span>
+<span id="cb11-26"><a href="#cb11-26" tabindex="-1"></a><span class="co">#&gt; [10] RColorBrewer_1.1-3    iterators_1.0.14      fastmap_1.2.0        </span></span>
+<span id="cb11-27"><a href="#cb11-27" tabindex="-1"></a><span class="co">#&gt; [13] foreach_1.5.2         doParallel_1.0.17     jsonlite_2.0.0       </span></span>
+<span id="cb11-28"><a href="#cb11-28" tabindex="-1"></a><span class="co">#&gt; [16] Matrix_1.7-5          backports_1.5.1       Formula_1.2-5        </span></span>
+<span id="cb11-29"><a href="#cb11-29" tabindex="-1"></a><span class="co">#&gt; [19] purrr_1.2.2           doRNG_1.8.6.3         scales_1.4.0         </span></span>
+<span id="cb11-30"><a href="#cb11-30" tabindex="-1"></a><span class="co">#&gt; [22] codetools_0.2-20      jquerylib_0.1.4       abind_1.4-8          </span></span>
+<span id="cb11-31"><a href="#cb11-31" tabindex="-1"></a><span class="co">#&gt; [25] cli_3.6.6             zigg_0.0.2            rlang_1.3.0          </span></span>
+<span id="cb11-32"><a href="#cb11-32" tabindex="-1"></a><span class="co">#&gt; [28] cachem_1.1.0          yaml_2.3.12           otel_0.2.0           </span></span>
+<span id="cb11-33"><a href="#cb11-33" tabindex="-1"></a><span class="co">#&gt; [31] tools_4.5.3           parallel_4.5.3        ggsignif_0.6.4       </span></span>
+<span id="cb11-34"><a href="#cb11-34" tabindex="-1"></a><span class="co">#&gt; [34] ggplot2_4.0.3         ggpubr_1.0.0          rngtools_1.5.2       </span></span>
+<span id="cb11-35"><a href="#cb11-35" tabindex="-1"></a><span class="co">#&gt; [37] Rfast_2.1.5.2         broom_1.0.13          vctrs_0.7.3          </span></span>
+<span id="cb11-36"><a href="#cb11-36" tabindex="-1"></a><span class="co">#&gt; [40] R6_2.6.1              ggridges_0.5.7        lifecycle_1.0.5      </span></span>
+<span id="cb11-37"><a href="#cb11-37" tabindex="-1"></a><span class="co">#&gt; [43] car_3.1-5             pkgconfig_2.0.3       RcppParallel_5.1.11-2</span></span>
+<span id="cb11-38"><a href="#cb11-38" tabindex="-1"></a><span class="co">#&gt; [46] pillar_1.11.1         bslib_0.11.0          gtable_0.3.6         </span></span>
+<span id="cb11-39"><a href="#cb11-39" tabindex="-1"></a><span class="co">#&gt; [49] Rcpp_1.1.2            glue_1.8.1            xfun_0.59            </span></span>
+<span id="cb11-40"><a href="#cb11-40" tabindex="-1"></a><span class="co">#&gt; [52] tibble_3.3.1          tidyselect_1.2.1      knitr_1.51           </span></span>
+<span id="cb11-41"><a href="#cb11-41" tabindex="-1"></a><span class="co">#&gt; [55] farver_2.1.2          htmltools_0.5.9       rmarkdown_2.31       </span></span>
+<span id="cb11-42"><a href="#cb11-42" tabindex="-1"></a><span class="co">#&gt; [58] carData_3.0-6         compiler_4.5.3        S7_0.2.2</span></span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
